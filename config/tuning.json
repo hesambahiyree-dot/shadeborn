@@ -104,7 +104,7 @@
       "label_key": "tuning.setting.camera_zoom", "description_key": "tuning.description.camera_zoom", "unit_key": "tuning.unit.multiplier", "tags": ["environment"]
     },
     {
-      "key": "display_mode", "default": 0, "min": 0, "max": 1, "step": 1, "decimals": 0,
+      "key": "display_mode", "default": 1, "min": 0, "max": 1, "step": 1, "decimals": 0,
       "choices": ["tuning.display.fixed", "tuning.display.adaptive"],
       "id": "ui.display_mode", "category": "UI", "type": "enum",
       "apply_mode": "LIVE", "integrity": "COSMETIC",
