@@ -1,21 +1,28 @@
 extends RefCounted
-## Paths keep gameplay audio outside the title startup dependency graph.
-## Literal paths are retained in the all-resources Web export.
+## Shadeborn audio registry — custom gothic BGM & combat SFX plus retained UI/utility cues.
 
-const BGM_PATH := "res://assets/template/audio/bgm.ogg"
+const BGM_PATH := "res://assets/shadeborn/audio/bgm_shadeborn.ogg"
 const CUE_PATHS: Dictionary[StringName, String] = {
-	&"stage_clear": "res://assets/template/audio/checkpoint.ogg",
-	&"invalid": "res://assets/template/audio/death.ogg",
-	&"tutorial": "res://assets/template/audio/checkpoint.ogg",
-	&"attack": "res://assets/template/audio/jump.ogg",
+	&"slash": "res://assets/shadeborn/audio/slash.ogg",
+	&"hit": "res://assets/shadeborn/audio/hit.ogg",
+	&"parry": "res://assets/shadeborn/audio/parry.ogg",
+	&"dash": "res://assets/shadeborn/audio/dash.ogg",
+	&"spell": "res://assets/shadeborn/audio/spell.ogg",
+	&"heal": "res://assets/shadeborn/audio/heal.ogg",
+	&"boss_roar": "res://assets/shadeborn/audio/boss_roar.ogg",
+	&"break_wall": "res://assets/shadeborn/audio/break_wall.ogg",
+	&"attack": "res://assets/shadeborn/audio/slash.ogg",
+	&"stomp": "res://assets/shadeborn/audio/hit.ogg",
 	&"confirm": "res://assets/template/audio/confirm.ogg",
 	&"jump": "res://assets/template/audio/jump.ogg",
 	&"land": "res://assets/template/audio/land.ogg",
 	&"coin": "res://assets/template/audio/coin.ogg",
-	&"stomp": "res://assets/template/audio/stomp.ogg",
-	&"checkpoint": "res://assets/template/audio/checkpoint.ogg",
+	&"checkpoint": "res://assets/shadeborn/audio/heal.ogg",
 	&"death": "res://assets/template/audio/death.ogg",
 	&"success": "res://assets/template/audio/success.ogg",
+	&"stage_clear": "res://assets/template/audio/success.ogg",
+	&"invalid": "res://assets/template/audio/death.ogg",
+	&"tutorial": "res://assets/template/audio/checkpoint.ogg",
 	&"ui_confirm": "res://assets/template/audio/confirm.ogg",
 	&"ui_back": "res://assets/template/audio/land.ogg",
 	&"ui_cancel": "res://assets/template/audio/land.ogg",
@@ -28,16 +35,26 @@ const CUE_PATHS: Dictionary[StringName, String] = {
 	&"ui_notification": "res://assets/template/audio/checkpoint.ogg",
 }
 
-# Reuse the supplied final cue set with deliberate UI gain/pitch treatment.
-# All one-shot routing, levels and repeat limits remain in this registry.
 const CUE_SETTINGS := {
+	&"slash": {"cooldown_ms": 60, "gain_db": -2.0},
+	&"hit": {"cooldown_ms": 45, "gain_db": -1.5},
+	&"parry": {"cooldown_ms": 80, "gain_db": 0.0},
+	&"dash": {"cooldown_ms": 90, "gain_db": -2.0},
+	&"spell": {"cooldown_ms": 90, "gain_db": -1.5},
+	&"heal": {"cooldown_ms": 120, "gain_db": -2.5},
+	&"boss_roar": {"cooldown_ms": 400, "gain_db": 0.0},
+	&"break_wall": {"cooldown_ms": 180, "gain_db": -1.0},
+	&"jump": {"cooldown_ms": 60, "gain_db": -6.0, "pitch": 0.88},
+	&"land": {"cooldown_ms": 65, "gain_db": -8.0, "pitch": 0.82},
+	&"coin": {"cooldown_ms": 45, "gain_db": -6.0, "pitch": 1.12},
+	&"death": {"cooldown_ms": 200, "gain_db": -3.0, "pitch": 0.82},
 	&"invalid": {"cooldown_ms": 300, "gain_db": -13.0},
 	&"tutorial": {"cooldown_ms": 300, "gain_db": -15.0},
 	&"ui_confirm": {"cooldown_ms": 90, "gain_db": -8.0},
 	&"ui_back": {"cooldown_ms": 90, "gain_db": -10.0, "pitch": 0.9},
 	&"ui_cancel": {"cooldown_ms": 90, "gain_db": -10.0, "pitch": 0.9},
-	&"ui_hover": {"cooldown_ms": 100, "gain_db": -20.0, "pitch": 1.5},
-	&"ui_focus": {"cooldown_ms": 100, "gain_db": -20.0, "pitch": 1.5},
+	&"ui_hover": {"cooldown_ms": 100, "gain_db": -20.0, "pitch": 1.4},
+	&"ui_focus": {"cooldown_ms": 100, "gain_db": -20.0, "pitch": 1.4},
 	&"ui_selection": {"cooldown_ms": 90, "gain_db": -13.0, "pitch": 1.1},
 	&"ui_toggle": {"cooldown_ms": 90, "gain_db": -11.0},
 	&"ui_slider": {"cooldown_ms": 90, "gain_db": -22.0, "pitch": 1.25},

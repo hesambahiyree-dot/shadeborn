@@ -1,193 +1,333 @@
 extends Node2D
+## Shadeborn gothic combat VFX: directional slash arcs, parry shockwaves,
+## Shade Dash ghost trails, Descending Dive pillars, hit sparks, floating callouts,
+## hit-stop freeze frames, micro screen-shake, and atmospheric cathedral vignette.
 
-signal effect_spawned(effect_name: String, amount: int)
+const STYLE := preload("res://scripts/menu_style.gd")
+const MAX_PARTICLES := 140
+const MAX_ARCS := 16
+const MAX_RINGS := 14
+const MAX_GHOSTS := 14
+const MAX_CALLOUTS := 10
 
-const MAX_ACTIVE_BURSTS := 12
-const MAX_PARTICLES_PER_BURST := 48
+var particles: Array[Dictionary] = []
+var arcs: Array[Dictionary] = []
+var rings: Array[Dictionary] = []
+var ghosts: Array[Dictionary] = []
+var pillars: Array[Dictionary] = []
+var callouts: Array[Dictionary] = []
 
-var spawn_counts: Dictionary = {}
-var active_bursts: Array[CPUParticles2D] = []
-var filter_layer: CanvasLayer
-var filter_rect: ColorRect
-var feedback_rect: ColorRect
-var feedback_time := 0.0
-var soft_texture: Texture2D
-var sparkle_texture: Texture2D
+var shake_intensity := 0.0
+var shake_offset := Vector2.ZERO
+var flash_alpha := 0.0
+var flash_color := Color.WHITE
+var hitstop_timer := 0.0
+
+var _vignette_layer: CanvasLayer
+var _vignette_rect: ColorRect
+var _flash_rect: ColorRect
+var _rng := RandomNumberGenerator.new()
 
 
 func _ready() -> void:
-	z_index = 8
-	soft_texture = _make_soft_circle_texture(16)
-	sparkle_texture = _make_diamond_texture(16)
-	_build_filter()
-	TuningStore.value_changed.connect(func(_key, _value): _update_filter())
-	_update_filter()
+	z_index = 45
+	_rng.randomize()
+	_build_overlay()
 
 
-func _build_filter() -> void:
-	filter_layer = CanvasLayer.new()
-	filter_layer.layer = 5
-	add_child(filter_layer)
-	filter_rect = ColorRect.new()
-	filter_rect.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	filter_rect.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	filter_layer.add_child(filter_rect)
-	feedback_rect = ColorRect.new()
-	feedback_rect.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	feedback_rect.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	feedback_rect.color = Color(1.0, 0.86, 0.6, 0.0)
-	filter_layer.add_child(feedback_rect)
+func _build_overlay() -> void:
+	_vignette_layer = CanvasLayer.new()
+	_vignette_layer.layer = 18
+	add_child(_vignette_layer)
+
+	_vignette_rect = ColorRect.new()
+	_vignette_rect.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_vignette_rect.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	var shader := Shader.new()
+	shader.code = """
+shader_type canvas_item;
+uniform float intensity : hint_range(0.0, 1.0) = 0.24;
+uniform vec3 tint : source_color = vec3(0.03, 0.06, 0.11);
+void fragment() {
+	vec2 uv = UV * 2.0 - 1.0;
+	float dist = dot(uv, uv);
+	float vig = smoothstep(0.38, 1.68, dist) * intensity * 1.65;
+	COLOR = vec4(tint, clamp(vig, 0.0, 0.78));
+}
+"""
+	var mat := ShaderMaterial.new()
+	mat.shader = shader
+	_vignette_rect.material = mat
+	_vignette_layer.add_child(_vignette_rect)
+
+	_flash_rect = ColorRect.new()
+	_flash_rect.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_flash_rect.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	_flash_rect.color = Color(1, 1, 1, 0)
+	_vignette_layer.add_child(_flash_rect)
 
 
-func _update_filter() -> void:
-	if filter_rect == null:
+func reduced_motion() -> bool:
+	var store := get_node_or_null("/root/TuningStore")
+	return store != null and store.get_value("reduced_motion") > 0.5
+
+
+func particle_density() -> float:
+	var store := get_node_or_null("/root/TuningStore")
+	return clampf(store.get_value("particles_density"), 0.0, 1.0) if store != null else 1.0
+
+
+func trigger_hitstop(duration: float) -> void:
+	if reduced_motion():
 		return
-	filter_rect.visible = TuningStore.get_value("filter_enabled") > 0.0
-	filter_rect.color = Color(0.9, 0.52, 0.18, TuningStore.get_value("filter_intensity"))
+	hitstop_timer = maxf(hitstop_timer, duration)
 
 
-func _process(delta: float) -> void:
-	feedback_time = maxf(0.0, feedback_time - delta)
-	if feedback_rect != null:
-		feedback_rect.color.a = 0.0 if TuningStore.get_value("reduced_motion") > 0.0 else feedback_time * 0.5
+func trigger_shake(amount: float) -> void:
+	if reduced_motion():
+		return
+	shake_intensity = maxf(shake_intensity, amount)
+
+
+func trigger_flash(color: Color, alpha: float = 0.28) -> void:
+	if reduced_motion():
+		return
+	flash_color = color
+	flash_alpha = maxf(flash_alpha, alpha)
+
+
+func spawn_slash_arc(pos: Vector2, angle: float, radius: float, color: Color = Color("#e8f6ff"), charged: bool = false) -> void:
+	if arcs.size() >= MAX_ARCS:
+		arcs.pop_front()
+	arcs.append({
+		"pos": pos,
+		"angle": angle,
+		"radius": radius,
+		"color": color,
+		"charged": charged,
+		"life": 0.16 if not charged else 0.24,
+		"max_life": 0.16 if not charged else 0.24,
+	})
+	queue_redraw()
+
+
+func spawn_ring(pos: Vector2, start_r: float, end_r: float, color: Color, width: float = 5.0, duration: float = 0.26) -> void:
+	if rings.size() >= MAX_RINGS:
+		rings.pop_front()
+	rings.append({
+		"pos": pos,
+		"start_r": start_r,
+		"end_r": end_r,
+		"color": color,
+		"width": width,
+		"life": duration,
+		"max_life": duration,
+	})
+	queue_redraw()
+
+
+func spawn_ghost(texture: Texture2D, pos: Vector2, scale_vec: Vector2, flip_h: bool, tint: Color = Color(0.28, 0.56, 0.86, 0.55)) -> void:
+	if texture == null or reduced_motion():
+		return
+	if ghosts.size() >= MAX_GHOSTS:
+		ghosts.pop_front()
+	ghosts.append({
+		"tex": texture,
+		"pos": pos,
+		"scale": scale_vec,
+		"flip_h": flip_h,
+		"tint": tint,
+		"life": 0.22,
+		"max_life": 0.22,
+	})
+	queue_redraw()
+
+
+func spawn_soul_pillar(pos: Vector2, width: float, height: float, color: Color = Color("#86e2ff"), duration: float = 0.34) -> void:
+	pillars.append({
+		"pos": pos,
+		"width": width,
+		"height": height,
+		"color": color,
+		"life": duration,
+		"max_life": duration,
+	})
+	queue_redraw()
+
+
+func spawn_burst(pos: Vector2, color: Color, count: int = 12, speed: float = 240.0, gravity: float = 480.0) -> void:
+	var n := roundi(float(count) * particle_density())
+	if reduced_motion():
+		n = mini(n, 4)
+	for i in n:
+		if particles.size() >= MAX_PARTICLES:
+			particles.pop_front()
+		var ang := _rng.randf_range(0.0, TAU)
+		var spd := _rng.randf_range(speed * 0.35, speed)
+		var life := _rng.randf_range(0.18, 0.44)
+		particles.append({
+			"pos": pos + Vector2(_rng.randf_range(-6, 6), _rng.randf_range(-6, 6)),
+			"vel": Vector2(cos(ang), sin(ang)) * spd,
+			"gravity": gravity,
+			"size": _rng.randf_range(2.5, 6.0),
+			"color": color,
+			"life": life,
+			"max_life": life,
+		})
+	queue_redraw()
+
+
+func spawn_callout(pos: Vector2, text: String, color: Color = Color("#a8ebff")) -> void:
+	if callouts.size() >= MAX_CALLOUTS:
+		callouts.pop_front()
+	callouts.append({
+		"pos": pos,
+		"text": text,
+		"color": color,
+		"life": 0.85,
+		"max_life": 0.85,
+	})
+	queue_redraw()
 
 
 func reset_effects() -> void:
-	for particles in active_bursts:
-		if is_instance_valid(particles):
-			particles.queue_free()
-	active_bursts.clear()
-	feedback_time = 0.0
-	if feedback_rect != null:
-		feedback_rect.color.a = 0.0
+	particles.clear()
+	arcs.clear()
+	rings.clear()
+	ghosts.clear()
+	pillars.clear()
+	callouts.clear()
+	shake_intensity = 0.0
+	shake_offset = Vector2.ZERO
+	flash_alpha = 0.0
+	hitstop_timer = 0.0
+	queue_redraw()
 
 
-func spawn_run_dust(world_position: Vector2) -> void:
-	_spawn_burst("trail", world_position, Color("#e9d6a7"), 4, 0.35, Vector2.UP, 65.0, 10.0, 35.0, Vector2(0, 80), 0.22, 0.4, 5.0, soft_texture)
+func _process(delta: float) -> void:
+	var store := get_node_or_null("/root/TuningStore")
+	if _vignette_rect != null and store != null:
+		var enabled: bool = float(store.get_value("filter_enabled")) > 0.5
+		_vignette_rect.visible = enabled
+		var mat := _vignette_rect.material as ShaderMaterial
+		if mat != null:
+			mat.set_shader_parameter("intensity", store.get_value("filter_intensity"))
+
+	if hitstop_timer > 0.0:
+		hitstop_timer = maxf(0.0, hitstop_timer - delta)
+
+	if shake_intensity > 0.05 and not reduced_motion():
+		shake_offset = Vector2(_rng.randf_range(-1.0, 1.0), _rng.randf_range(-1.0, 1.0)) * shake_intensity
+		shake_intensity = move_toward(shake_intensity, 0.0, 48.0 * delta)
+	else:
+		shake_intensity = 0.0
+		shake_offset = Vector2.ZERO
+
+	if flash_alpha > 0.005:
+		flash_alpha = move_toward(flash_alpha, 0.0, 2.4 * delta)
+		_flash_rect.color = Color(flash_color.r, flash_color.g, flash_color.b, flash_alpha)
+	else:
+		flash_alpha = 0.0
+		_flash_rect.color = Color(1, 1, 1, 0)
+
+	var dirty := false
+	for i in range(particles.size() - 1, -1, -1):
+		var p: Dictionary = particles[i]
+		p.life -= delta
+		if p.life <= 0.0:
+			particles.remove_at(i)
+		else:
+			p.vel.y += float(p.gravity) * delta
+			p.pos += p.vel * delta
+		dirty = true
+
+	for i in range(arcs.size() - 1, -1, -1):
+		arcs[i].life -= delta
+		if arcs[i].life <= 0.0:
+			arcs.remove_at(i)
+		dirty = true
+
+	for i in range(rings.size() - 1, -1, -1):
+		rings[i].life -= delta
+		if rings[i].life <= 0.0:
+			rings.remove_at(i)
+		dirty = true
+
+	for i in range(ghosts.size() - 1, -1, -1):
+		ghosts[i].life -= delta
+		if ghosts[i].life <= 0.0:
+			ghosts.remove_at(i)
+		dirty = true
+
+	for i in range(pillars.size() - 1, -1, -1):
+		pillars[i].life -= delta
+		if pillars[i].life <= 0.0:
+			pillars.remove_at(i)
+		dirty = true
+
+	for i in range(callouts.size() - 1, -1, -1):
+		callouts[i].life -= delta
+		callouts[i].pos.y -= 42.0 * delta
+		if callouts[i].life <= 0.0:
+			callouts.remove_at(i)
+		dirty = true
+
+	if dirty:
+		queue_redraw()
 
 
-func spawn_jump_dust(world_position: Vector2) -> void:
-	_spawn_burst("jump", world_position, Color("#e9d6a7"), 9, 0.42, Vector2.UP, 72.0, 38.0, 92.0, Vector2(0, 420), 0.32, 0.72, 7.0, soft_texture)
+func _draw() -> void:
+	for g in ghosts:
+		var t := clampf(float(g.life) / float(g.max_life), 0.0, 1.0)
+		var tex: Texture2D = g.tex
+		var sz := tex.get_size() * (g.scale as Vector2)
+		var rect := Rect2((g.pos as Vector2) - Vector2(sz.x * 0.5, sz.y), sz)
+		var col: Color = g.tint
+		col.a *= t
+		if g.flip_h:
+			draw_set_transform(Vector2(g.pos.x, g.pos.y - sz.y * 0.5), 0.0, Vector2(-1.0, 1.0))
+			draw_texture_rect(tex, Rect2(-sz * 0.5, sz), false, col)
+			draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
+		else:
+			draw_texture_rect(tex, rect, false, col)
 
+	for pil in pillars:
+		var t := clampf(float(pil.life) / float(pil.max_life), 0.0, 1.0)
+		var w: float = float(pil.width) * (0.4 + 0.6 * t)
+		var h: float = float(pil.height)
+		var base: Vector2 = pil.pos
+		var col: Color = pil.color
+		draw_rect(Rect2(base.x - w * 0.5, base.y - h, w, h), Color(col.r, col.g, col.b, 0.35 * t))
+		draw_rect(Rect2(base.x - w * 0.22, base.y - h, w * 0.44, h), Color(1.0, 1.0, 1.0, 0.78 * t))
 
-func spawn_land_dust(world_position: Vector2) -> void:
-	_spawn_burst("land", world_position, Color("#d8c28f"), 14, 0.5, Vector2.UP, 105.0, 45.0, 125.0, Vector2(0, 460), 0.38, 0.9, 12.0, soft_texture)
+	for a in arcs:
+		var t := clampf(float(a.life) / float(a.max_life), 0.0, 1.0)
+		var center: Vector2 = a.pos
+		var ang: float = float(a.angle)
+		var rad: float = float(a.radius) * (1.08 - 0.12 * t)
+		var col: Color = a.color
+		var span := 1.45 if a.charged else 1.25
+		var thick := (18.0 if a.charged else 11.0) * t
+		draw_arc(center, rad, ang - span * 0.5, ang + span * 0.5, 22, Color(col.r, col.g, col.b, 0.45 * t), thick * 1.9, true)
+		draw_arc(center, rad, ang - span * 0.46, ang + span * 0.46, 22, Color(1.0, 1.0, 1.0, 0.95 * t), thick, true)
 
+	for r in rings:
+		var t := clampf(float(r.life) / float(r.max_life), 0.0, 1.0)
+		var rad := lerpf(float(r.end_r), float(r.start_r), t)
+		var col: Color = r.color
+		draw_arc(r.pos, rad, 0.0, TAU, 40, Color(col.r, col.g, col.b, t * 0.9), maxf(1.5, float(r.width) * t), true)
 
-func spawn_collect_sparkle(world_position: Vector2) -> void:
-	_spawn_burst("collect", world_position, Color("#ffe45f"), 16, 0.55, Vector2.UP, 180.0, 80.0, 170.0, Vector2(0, 130), 0.4, 0.9, 8.0, sparkle_texture)
+	for p in particles:
+		var t := clampf(float(p.life) / float(p.max_life), 0.0, 1.0)
+		var col: Color = p.color
+		draw_circle(p.pos, float(p.size) * (0.4 + 0.6 * t), Color(col.r, col.g, col.b, t))
 
-
-func spawn_stomp_impact(world_position: Vector2) -> void:
-	_spawn_burst("stomp", world_position, Color("#ff9f43"), 18, 0.48, Vector2.UP, 180.0, 95.0, 210.0, Vector2(0, 280), 0.42, 1.0, 10.0, sparkle_texture)
-
-
-func spawn_death_burst(world_position: Vector2) -> void:
-	_spawn_burst("death", world_position, Color("#ff654d"), 26, 0.85, Vector2.UP, 180.0, 110.0, 250.0, Vector2(0, 520), 0.45, 1.15, 12.0, sparkle_texture)
-
-
-func spawn_checkpoint_burst(world_position: Vector2) -> void:
-	_spawn_burst("checkpoint", world_position, Color("#7af4cf"), 24, 0.9, Vector2.UP, 180.0, 75.0, 190.0, Vector2(0, 80), 0.38, 1.0, 16.0, sparkle_texture)
-
-
-func spawn_finish_confetti(world_position: Vector2) -> void:
-	_spawn_burst("finish", world_position, Color("#8de8ff"), 48, 1.5, Vector2.UP, 82.0, 180.0, 360.0, Vector2(0, 520), 0.5, 1.25, 22.0, sparkle_texture)
-
-
-func get_spawn_count(effect_name: String) -> int:
-	return int(spawn_counts.get(effect_name, 0))
-
-
-func _spawn_burst(
-	effect_name: String,
-	world_position: Vector2,
-	base_color: Color,
-	amount: int,
-	lifetime: float,
-	direction: Vector2,
-	spread: float,
-	velocity_min: float,
-	velocity_max: float,
-	gravity: Vector2,
-	scale_min: float,
-	scale_max: float,
-	emission_radius: float,
-	particle_texture: Texture2D,
-) -> void:
-	active_bursts = active_bursts.filter(func(item): return is_instance_valid(item) and not item.is_queued_for_deletion())
-	if active_bursts.size() >= MAX_ACTIVE_BURSTS:
-		return
-	var density := TuningStore.get_value("particles_density")
-	if density <= 0.0:
-		return
-	var reduced := TuningStore.get_value("reduced_motion") > 0.0
-	if reduced and effect_name == "trail":
-		return
-	var particles := CPUParticles2D.new()
-	particles.name = effect_name.capitalize().replace(" ", "") + "Particles"
-	particles.position = world_position
-	particles.z_index = 8
-	particles.texture = particle_texture
-	particles.amount = clampi(roundi(amount * density), 1, MAX_PARTICLES_PER_BURST)
-	if reduced:
-		particles.amount = mini(particles.amount, 4)
-	particles.lifetime = lifetime
-	particles.one_shot = true
-	particles.explosiveness = 0.92
-	particles.randomness = 0.55
-	particles.direction = direction
-	particles.spread = spread
-	particles.gravity = Vector2.ZERO if reduced else gravity
-	particles.initial_velocity_min = 0.0 if reduced else velocity_min
-	particles.initial_velocity_max = 0.0 if reduced else velocity_max
-	particles.scale_amount_min = scale_min
-	particles.scale_amount_max = scale_max
-	particles.emission_shape = CPUParticles2D.EMISSION_SHAPE_SPHERE
-	particles.emission_sphere_radius = emission_radius
-	particles.color_ramp = _make_fade_ramp(base_color)
-	particles.finished.connect(func():
-		active_bursts.erase(particles)
-		particles.queue_free()
-	)
-	active_bursts.append(particles)
-	add_child(particles)
-	spawn_counts[effect_name] = get_spawn_count(effect_name) + 1
-	effect_spawned.emit(effect_name, particles.amount)
-	if effect_name in ["stomp", "death", "checkpoint", "finish"]:
-		feedback_time = 0.18
-	particles.restart()
-
-
-func _make_fade_ramp(base_color: Color) -> Gradient:
-	var gradient := Gradient.new()
-	gradient.offsets = PackedFloat32Array([0.0, 0.68, 1.0])
-	gradient.colors = PackedColorArray([
-		base_color.lightened(0.16),
-		base_color,
-		Color(base_color.r, base_color.g, base_color.b, 0.0),
-	])
-	return gradient
-
-
-func _make_soft_circle_texture(size: int) -> Texture2D:
-	var image := Image.create(size, size, false, Image.FORMAT_RGBA8)
-	var center := Vector2(size - 1, size - 1) * 0.5
-	var radius := float(size) * 0.5
-	for y in range(size):
-		for x in range(size):
-			var distance := Vector2(x, y).distance_to(center) / radius
-			var alpha := pow(clampf(1.0 - distance, 0.0, 1.0), 0.7)
-			image.set_pixel(x, y, Color(1.0, 1.0, 1.0, alpha))
-	return ImageTexture.create_from_image(image)
-
-
-func _make_diamond_texture(size: int) -> Texture2D:
-	var image := Image.create(size, size, false, Image.FORMAT_RGBA8)
-	var center := Vector2(size - 1, size - 1) * 0.5
-	var radius := float(size) * 0.5
-	for y in range(size):
-		for x in range(size):
-			var distance := (absf(float(x) - center.x) + absf(float(y) - center.y)) / radius
-			var alpha := clampf(1.0 - distance, 0.0, 1.0)
-			image.set_pixel(x, y, Color(1.0, 1.0, 1.0, alpha))
-	return ImageTexture.create_from_image(image)
+	for c in callouts:
+		var t := clampf(float(c.life) / float(c.max_life), 0.0, 1.0)
+		var col: Color = c.color
+		var font := STYLE.BOLD
+		var text: String = c.text
+		var sz := font.get_string_size(text, HORIZONTAL_ALIGNMENT_CENTER, -1, 20)
+		var pos := (c.pos as Vector2) - Vector2(sz.x * 0.5, 0)
+		draw_string_outline(font, pos, text, HORIZONTAL_ALIGNMENT_LEFT, -1, 20, 5, Color(0.03, 0.05, 0.09, t))
+		draw_string(font, pos, text, HORIZONTAL_ALIGNMENT_LEFT, -1, 20, Color(col.r, col.g, col.b, t))

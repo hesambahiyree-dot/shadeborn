@@ -1,0 +1,14 @@
+{
+  "schemaVersion": 2,
+  "title": "Shadeborn",
+  "description": "Descend into a fallen gothic kingdom in Shadeborn — a 2D dark-fantasy Metroidvania with pogo swordplay, precision parries, Shade Dash, Charms, and a multi-phase boss.",
+  "defaultCaptions": {
+    "x": "Master precision parries, four-direction pogo swordplay, and Soul magic in Shadeborn — a dark gothic 2D Metroidvania.",
+    "facebook": "Explore interconnected subterranean ruins, bioluminescent fungal caverns, and the Obsidian Spire in Shadeborn, a dark-fantasy 2D Metroidvania.",
+    "reddit": "Play Shadeborn — a 2D gothic Metroidvania with four-direction blade combat, parries, Shade Dash, customizable Charms, an auto-map, and a multi-phase tower boss.",
+    "discord": "Descend into the fallen kingdom in Shadeborn — crisp Metroidvania traversal, parries, Soul spells, Charms, and the Sovereign of Ash boss fight."
+  },
+  "assets": {
+    "favicon": "assets/share/favicon.png"
+  }
+}

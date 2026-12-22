@@ -1,13 +1,223 @@
 {
   "version": 2,
   "groups": {
+    "boss-sovereign": {
+      "name": "Boss: Sovereign of Ash",
+      "order": 20
+    },
+    "branding": {
+      "name": "Branding",
+      "order": 50
+    },
+    "combat-and-music": {
+      "name": "Combat & Music",
+      "order": 40
+    },
+    "enemies": {
+      "name": "Enemies",
+      "order": 30
+    },
+    "hero-vessel": {
+      "name": "Hero Vessel",
+      "order": 10
+    },
     "template": {
       "name": "Template",
-      "order": 0
+      "order": 90
     }
   },
-  "bundles": {},
+  "bundles": {
+    "template-cat-run-frame": {
+      "name": "Run",
+      "assetType": "animation",
+      "groupId": "template",
+      "frames": [
+        "assets/template/cat/run/frame_00.webp",
+        "assets/template/cat/run/frame_01.webp",
+        "assets/template/cat/run/frame_02.webp",
+        "assets/template/cat/run/frame_03.webp",
+        "assets/template/cat/run/frame_04.webp",
+        "assets/template/cat/run/frame_05.webp",
+        "assets/template/cat/run/frame_06.webp",
+        "assets/template/cat/run/frame_07.webp",
+        "assets/template/cat/run/frame_08.webp",
+        "assets/template/cat/run/frame_09.webp",
+        "assets/template/cat/run/frame_10.webp",
+        "assets/template/cat/run/frame_11.webp",
+        "assets/template/cat/run/frame_12.webp",
+        "assets/template/cat/run/frame_13.webp",
+        "assets/template/cat/run/frame_14.webp",
+        "assets/template/cat/run/frame_15.webp",
+        "assets/template/cat/run/frame_16.webp",
+        "assets/template/cat/run/frame_17.webp"
+      ],
+      "fps": 12,
+      "loop": true,
+      "coverFrame": "assets/template/cat/run/frame_00.webp",
+      "descriptor": "assets/template/cat/run/frame.animation.json"
+    }
+  },
   "assets": {
+    "assets/shadeborn/audio/bgm_shadeborn.ogg": {
+      "path": "/manus-storage/public/game/sha256/e4147ada5f2b4aecfb2764031e5ba6e09b210e32c021b1fde548dc608c0c1982.ogg",
+      "sha256": "sha256:e4147ada5f2b4aecfb2764031e5ba6e09b210e32c021b1fde548dc608c0c1982",
+      "size": 921412,
+      "assetType": "audio",
+      "groupId": "combat-and-music",
+      "used": true
+    },
+    "assets/shadeborn/audio/boss_roar.ogg": {
+      "path": "/manus-storage/public/game/sha256/cdafd6004d31a613b2fe346418ed8d9fc07bafc5d8617cff2b6c81e23ff1ae45.ogg",
+      "sha256": "sha256:cdafd6004d31a613b2fe346418ed8d9fc07bafc5d8617cff2b6c81e23ff1ae45",
+      "size": 24692,
+      "assetType": "audio",
+      "groupId": "boss-sovereign",
+      "used": true
+    },
+    "assets/shadeborn/audio/break_wall.ogg": {
+      "path": "/manus-storage/public/game/sha256/dac88638423b88d607ac835781a06534b609d483d40bffa99464b8d37af4e4a7.ogg",
+      "sha256": "sha256:dac88638423b88d607ac835781a06534b609d483d40bffa99464b8d37af4e4a7",
+      "size": 22568,
+      "assetType": "audio",
+      "groupId": "combat-and-music",
+      "used": true
+    },
+    "assets/shadeborn/audio/dash.ogg": {
+      "path": "/manus-storage/public/game/sha256/9531f705bded03e67d468170544262365b1e4e269a86b5ee897021f0dfcad87b.ogg",
+      "sha256": "sha256:9531f705bded03e67d468170544262365b1e4e269a86b5ee897021f0dfcad87b",
+      "size": 12528,
+      "assetType": "audio",
+      "groupId": "combat-and-music",
+      "used": true
+    },
+    "assets/shadeborn/audio/heal.ogg": {
+      "path": "/manus-storage/public/game/sha256/7ca5f64127cf587adbf12fff20824d44467af057ae2b0a5b76a0420f87a6e82b.ogg",
+      "sha256": "sha256:7ca5f64127cf587adbf12fff20824d44467af057ae2b0a5b76a0420f87a6e82b",
+      "size": 16631,
+      "assetType": "audio",
+      "groupId": "combat-and-music",
+      "used": true
+    },
+    "assets/shadeborn/audio/hit.ogg": {
+      "path": "/manus-storage/public/game/sha256/0d96be7d19bc7f50837047b92deccbf707f5434a2f19fe5d1f61005125668999.ogg",
+      "sha256": "sha256:0d96be7d19bc7f50837047b92deccbf707f5434a2f19fe5d1f61005125668999",
+      "size": 10495,
+      "assetType": "audio",
+      "groupId": "combat-and-music",
+      "used": true
+    },
+    "assets/shadeborn/audio/parry.ogg": {
+      "path": "/manus-storage/public/game/sha256/013d9752e3a61d04c956044bfff559c2fc0deca63b201f57e6e563f4421706ae.ogg",
+      "sha256": "sha256:013d9752e3a61d04c956044bfff559c2fc0deca63b201f57e6e563f4421706ae",
+      "size": 17344,
+      "assetType": "audio",
+      "groupId": "combat-and-music",
+      "used": true
+    },
+    "assets/shadeborn/audio/slash.ogg": {
+      "path": "/manus-storage/public/game/sha256/3a7e6f1bcd997b1356510ed2a75f1497c12d11c6984a48064443cabfdb2b0f6e.ogg",
+      "sha256": "sha256:3a7e6f1bcd997b1356510ed2a75f1497c12d11c6984a48064443cabfdb2b0f6e",
+      "size": 11787,
+      "assetType": "audio",
+      "groupId": "combat-and-music",
+      "used": true
+    },
+    "assets/shadeborn/audio/spell.ogg": {
+      "path": "/manus-storage/public/game/sha256/87a37f73c673d0f453ed8e334c1d66fa93c3f7a8095cf3852364c7ca31ffc2fa.ogg",
+      "sha256": "sha256:87a37f73c673d0f453ed8e334c1d66fa93c3f7a8095cf3852364c7ca31ffc2fa",
+      "size": 15552,
+      "assetType": "audio",
+      "groupId": "combat-and-music",
+      "used": true
+    },
+    "assets/shadeborn/boss_warden.png": {
+      "path": "/manus-storage/public/game/sha256/4d8c480bac01a45a8cafc4603f52d208feeb217de5e842189e1e219889a80887.png",
+      "sha256": "sha256:4d8c480bac01a45a8cafc4603f52d208feeb217de5e842189e1e219889a80887",
+      "size": 249443,
+      "assetType": "image",
+      "groupId": "boss-sovereign",
+      "used": true
+    },
+    "assets/shadeborn/boss_warden_phase2.png": {
+      "path": "/manus-storage/public/game/sha256/421cf08d4f9b923a80cfff000fb2c15e30ee3db081d2ec1a65a55929397b6a78.png",
+      "sha256": "sha256:421cf08d4f9b923a80cfff000fb2c15e30ee3db081d2ec1a65a55929397b6a78",
+      "size": 322172,
+      "assetType": "image",
+      "groupId": "boss-sovereign",
+      "used": true
+    },
+    "assets/shadeborn/enemy_crawler.png": {
+      "path": "/manus-storage/public/game/sha256/48ca8998d900fd500733cca77dc5015c6d3394dff01f8930828e73534cd22a1b.png",
+      "sha256": "sha256:48ca8998d900fd500733cca77dc5015c6d3394dff01f8930828e73534cd22a1b",
+      "size": 113238,
+      "assetType": "image",
+      "groupId": "enemies",
+      "used": true
+    },
+    "assets/shadeborn/enemy_mantis.png": {
+      "path": "/manus-storage/public/game/sha256/4d74f56feaf516d5be493ddf0af077fce75d3a1c0d728327ad635e17fa902877.png",
+      "sha256": "sha256:4d74f56feaf516d5be493ddf0af077fce75d3a1c0d728327ad635e17fa902877",
+      "size": 98669,
+      "assetType": "image",
+      "groupId": "enemies",
+      "used": true
+    },
+    "assets/shadeborn/enemy_sentinel.png": {
+      "path": "/manus-storage/public/game/sha256/1d2aacf0cf429f006aaa61977eafd1a7176e101b7ef078742505b62a320969f4.png",
+      "sha256": "sha256:1d2aacf0cf429f006aaa61977eafd1a7176e101b7ef078742505b62a320969f4",
+      "size": 154735,
+      "assetType": "image",
+      "groupId": "enemies",
+      "used": true
+    },
+    "assets/shadeborn/enemy_wisp.png": {
+      "path": "/manus-storage/public/game/sha256/baef9f3f7d5435ac98a168924ebbd2653646a27075f182a06d6c88d65d05c569.png",
+      "sha256": "sha256:baef9f3f7d5435ac98a168924ebbd2653646a27075f182a06d6c88d65d05c569",
+      "size": 129444,
+      "assetType": "image",
+      "groupId": "enemies",
+      "used": true
+    },
+    "assets/shadeborn/hero_idle.png": {
+      "path": "/manus-storage/public/game/sha256/cb47974da7a12a28e829f8979bf0ca57a9d97d2cf6908cd30c76a1aaaa4f2e6d.png",
+      "sha256": "sha256:cb47974da7a12a28e829f8979bf0ca57a9d97d2cf6908cd30c76a1aaaa4f2e6d",
+      "size": 77943,
+      "assetType": "image",
+      "groupId": "hero-vessel",
+      "used": true
+    },
+    "assets/shadeborn/hero_jump.png": {
+      "path": "/manus-storage/public/game/sha256/d42da1a8ddae9739b31d05c2a9bbd0f273c6b62b6d81a1911fa931cd1f5f748e.png",
+      "sha256": "sha256:d42da1a8ddae9739b31d05c2a9bbd0f273c6b62b6d81a1911fa931cd1f5f748e",
+      "size": 104892,
+      "assetType": "image",
+      "groupId": "hero-vessel",
+      "used": true
+    },
+    "assets/shadeborn/hero_run.png": {
+      "path": "/manus-storage/public/game/sha256/e0f0f9cca0ae5cbeff55e00c7557ae10f1439d148436586364e8818bde9a544f.png",
+      "sha256": "sha256:e0f0f9cca0ae5cbeff55e00c7557ae10f1439d148436586364e8818bde9a544f",
+      "size": 74890,
+      "assetType": "image",
+      "groupId": "hero-vessel",
+      "used": true
+    },
+    "assets/shadeborn/hero_slash.png": {
+      "path": "/manus-storage/public/game/sha256/1e66f7b9e96b703dfa3616896e8db927cc899e57aca3da27866d30b35ffa35d1.png",
+      "sha256": "sha256:1e66f7b9e96b703dfa3616896e8db927cc899e57aca3da27866d30b35ffa35d1",
+      "size": 66821,
+      "assetType": "image",
+      "groupId": "hero-vessel",
+      "used": true
+    },
+    "assets/share/favicon.png": {
+      "path": "/manus-storage/public/game/sha256/ae7887f8a8f8e3d4995d76243812557fa2b2f3fcf1bb298ebcb1f3e0d3b3f837.png",
+      "sha256": "sha256:ae7887f8a8f8e3d4995d76243812557fa2b2f3fcf1bb298ebcb1f3e0d3b3f837",
+      "size": 191423,
+      "assetType": "image",
+      "groupId": "branding",
+      "used": true
+    },
     "assets/template/audio/bgm.ogg": {
       "path": "https://d1oupeiobkpcny.cloudfront.net/assets/dashboard/materials/2026/09/04/game-template/game-platformer/2026.09.04-felt-cat-50bf2384/734f709706ddfb9870a4acbc937d786e0a5a43eaadbd4b6aa5e4e18b124c61db/assets/template/audio/bgm.ogg",
       "sha256": "sha256:734f709706ddfb9870a4acbc937d786e0a5a43eaadbd4b6aa5e4e18b124c61db",
@@ -70,7 +280,7 @@
       "size": 7116,
       "assetType": "audio",
       "groupId": "template",
-      "used": true
+      "used": false
     },
     "assets/template/audio/success.ogg": {
       "path": "https://d1oupeiobkpcny.cloudfront.net/assets/dashboard/materials/2026/09/04/game-template/game-platformer/2026.09.04-felt-cat-50bf2384/a9eb30ac3809077450f9b2c1692c12b1f8e31d55328d760e515af24009f00bc9/assets/template/audio/success.ogg",
@@ -86,7 +296,7 @@
       "size": 57196,
       "assetType": "image",
       "groupId": "template",
-      "used": true
+      "used": false
     },
     "assets/template/cat/felt-ground.webp": {
       "path": "https://d1oupeiobkpcny.cloudfront.net/assets/dashboard/materials/2026/09/04/game-template/game-platformer/2026.09.04-felt-cat-50bf2384/4aed77d24b26cfa90382d5cc8cd1bb9f13d8c0ade839d84e7f283210aff60728/assets/template/cat/felt-ground.webp",
@@ -118,7 +328,7 @@
       "size": 17738,
       "assetType": "image",
       "groupId": "template",
-      "used": true
+      "used": false
     },
     "assets/template/cat/robot.webp": {
       "path": "https://d1oupeiobkpcny.cloudfront.net/assets/dashboard/materials/2026/09/04/game-template/game-platformer/2026.09.04-felt-cat-50bf2384/46e63b81112f624b4886b195ce917da464e795bb5a43db654ebe164eb1e7cbf6/assets/template/cat/robot.webp",
@@ -278,7 +488,7 @@
       "size": 799086,
       "assetType": "image",
       "groupId": "template",
-      "used": true
+      "used": false
     },
     "assets/template/cat/warm-background.webp": {
       "path": "https://d1oupeiobkpcny.cloudfront.net/assets/dashboard/materials/2026/09/04/game-template/game-platformer/2026.09.04-felt-cat-50bf2384/57aff204fa6adfa090d23d58d99420cf3c7400cb71f14ddb6a400f9a10721db6/assets/template/cat/warm-background.webp",
@@ -286,7 +496,7 @@
       "size": 646060,
       "assetType": "image",
       "groupId": "template",
-      "used": true
+      "used": false
     },
     "assets/template/cat/yarn.webp": {
       "path": "https://d1oupeiobkpcny.cloudfront.net/assets/dashboard/materials/2026/09/04/game-template/game-platformer/2026.09.04-felt-cat-50bf2384/4fea03a824c148180a794f21bfa974ab1221e4ee0ceb797b64613b6f799a38f3/assets/template/cat/yarn.webp",
@@ -334,7 +544,7 @@
       "size": 120604,
       "assetType": "image",
       "groupId": "template",
-      "used": true
+      "used": false
     },
     "assets/template/ui/loading-background.png": {
       "path": "https://d1oupeiobkpcny.cloudfront.net/assets/dashboard/materials/2026/09/25/game-template/game-platformer/2026.09.25-typography-v1/3b4b158f93a3e6fc6f866f1b121f106b8e178b2a68a44a2c1dba46cc4c76947e/assets/template/ui/loading-background.png",
@@ -342,7 +552,7 @@
       "size": 540732,
       "assetType": "image",
       "groupId": "template",
-      "used": true
+      "used": false
     }
   }
 }

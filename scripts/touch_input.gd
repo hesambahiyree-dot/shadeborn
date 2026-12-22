@@ -106,10 +106,10 @@ func _redraw() -> void:
 func _draw_joystick() -> void:
 	if not _active: return
 	var radius := _radius()
-	_ring.draw_circle(_origin, radius, Color(0.18, 0.1, 0.06, 0.32))
-	_ring.draw_arc(_origin, radius, 0, TAU, 64, Color(1, 0.95, 0.83, 0.95), 3.0, true)
-	_ring.draw_circle(_knob, 20, Color(1, 0.84, 0.57, 0.95))
-	_ring.draw_arc(_knob, 20, 0, TAU, 40, Color(0.35, 0.18, 0.1, 0.9), 2.0, true)
+	_ring.draw_circle(_origin, radius, Color(0.06, 0.10, 0.16, 0.38))
+	_ring.draw_arc(_origin, radius, 0, TAU, 64, Color(0.55, 0.82, 0.98, 0.85), 2.5, true)
+	_ring.draw_circle(_knob, 20, Color(0.84, 0.94, 1.0, 0.92))
+	_ring.draw_arc(_knob, 20, 0, TAU, 40, Color(0.18, 0.45, 0.65, 0.95), 2.0, true)
 func _notification(what: int) -> void:
 	if what in [NOTIFICATION_PAUSED, NOTIFICATION_APPLICATION_FOCUS_OUT, NOTIFICATION_WM_WINDOW_FOCUS_OUT]:
 		clear_input()

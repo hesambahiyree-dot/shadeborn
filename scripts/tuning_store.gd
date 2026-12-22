@@ -127,10 +127,9 @@ func _valid_value(key: String, value: Variant) -> bool:
 
 
 func _valid_combination(candidate: Dictionary) -> bool:
-	var jump := float(candidate.get("jump_power", 800.0))
-	var gravity := float(candidate.get("gravity", 1750.0))
-	# The tallest required jump is 150px, with 24px clearance for the cat.
-	return gravity > 0 and jump * jump / (2.0 * gravity) >= 174.0 and 2.0 * jump * float(candidate.get("move_speed", 310.0)) / gravity >= 180.0 and float(candidate.get("jump_release_speed", 320.0)) <= jump
+	var jump := float(candidate.get("jump_power", 780.0))
+	var gravity := float(candidate.get("gravity", 1900.0))
+	return gravity > 0.0 and jump * jump / (2.0 * gravity) >= 115.0 and 2.0 * jump * float(candidate.get("move_speed", 360.0)) / gravity >= 150.0 and float(candidate.get("jump_release_speed", 280.0)) <= jump
 
 
 func set_value(key: String, value: float) -> bool:
